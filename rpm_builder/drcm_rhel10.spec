@@ -1,7 +1,7 @@
 BuildArch: x86_64
 Name: drcm_server
-Version: 1.49        
-Release: 2.el10
+Version: 1.50
+Release: 1.el10
 Summary: Datareel Cluster Manager RPM        
 Group: System Environment/Daemons
 License: GPL       
@@ -180,6 +180,12 @@ fi
 exit 0
 
 %changelog
+* Mon Nov 30 2026 Datareel <datareel.com>
+- Release 1.50: installs, upgrades and swaps keep the owner, group and
+  mode a site set on /etc/drcm/.auth, /var/log/drcm and /var/lib/drcm;
+  folders still at the old root:root default get the root:drcm layout
+  of 1.49-2
+
 * Sun Nov 29 2026 Datareel <datareel.com>
 - Release 1.49-2: the drcm group made in %%pre; /var/lib/drcm and
   /var/log/drcm are %dir 2775 root:drcm (the backup user writes the failback

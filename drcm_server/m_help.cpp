@@ -39,7 +39,7 @@ Help functions for Datareel cluster manager.
 #include "m_tls.h"
 
 // Version number, program  and publisher info
-const char *VersionString = "1.49";
+const char *VersionString = "1.50";
 const char *ProgramDescription = "Datareel Cluster Manager";
 const char *ProducedBy = "http://datareel.com";
 

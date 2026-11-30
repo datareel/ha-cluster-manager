@@ -3,7 +3,10 @@
 All notable changes to the DataReel Cluster Manager (DRCM) are recorded
 in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.50] - Unreleased
+
+Bug and security fix line after 1.49. 1.50 nodes work with 1.42 and later
+nodes (rolling upgrade, AGENTS.md section 5.5).
 
 ### Fixed
 - The RPMs set `/etc/drcm/.auth` to root:root mode 700 and
@@ -28,7 +31,7 @@ in this file. The format follows [Keep a Changelog](https://keepachangelog.com/e
 - `tools/drcm_preflight.sh` checks the three folders, and warns about a
   group only when the target RPM is older than 1.50.
 
-Planned for 1.50:
+### Planned
 - drcm_server-openssl35 reads the RHEL system crypto policy itself (the
   static OpenSSL does not load it), so it follows DEFAULT, FUTURE and FIPS
   like the system build, in the same way as fcrypt's static RHEL 8 build.

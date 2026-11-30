@@ -1,4 +1,4 @@
-DataReel Cluster Manager (DRCM) 1.49 Readme File
+DataReel Cluster Manager (DRCM) 1.50 Readme File
 Copyright (c) 2024 DataReel Software Development
 
 Online docs:
@@ -114,7 +114,7 @@ drcm_server --version prints the linked OpenSSL. RHEL 9 and 10 RPMs use
 the system OpenSSL 3.5. In FIPS mode DRCM follows the system crypto
 policy (FIPS-approved groups, no post-quantum hybrid).
 
-On RHEL 8 there are two 1.49 packages; install one of them:
+On RHEL 8 there are two 1.50 packages; install one of them:
   drcm_server            RECOMMENDED. Links RHEL 8's system OpenSSL 1.1.1
                          (FIPS-validated by Red Hat, classic TLS). The
                          default: dnf upgrade from 1.37 or 1.48 stays on this
@@ -131,8 +131,8 @@ If drcm_server-openssl35 is run on a FIPS-mode host anyway, it limits the
 TLS key exchange to P-256, P-384 and P-521 and logs a warning, but its
 built-in OpenSSL is still not a validated FIPS module.
 Switch between them with DRCM stopped:
-  dnf install --allowerasing ./drcm_server-openssl35-1.49-1.el8.x86_64.rpm
-  dnf install --allowerasing ./drcm_server-1.49-1.el8.x86_64.rpm    (back)
+  dnf install --allowerasing ./drcm_server-openssl35-1.50-1.el8.x86_64.rpm
+  dnf install --allowerasing ./drcm_server-1.50-1.el8.x86_64.rpm    (back)
   (from a repository: dnf swap drcm_server drcm_server-openssl35)
 The configuration, keys and service state are kept.
 
