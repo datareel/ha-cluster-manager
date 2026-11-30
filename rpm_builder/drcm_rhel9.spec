@@ -1,7 +1,7 @@
 BuildArch: x86_64
 Name: drcm_server
 Version: 1.49        
-Release: 1.el9
+Release: 2.el9
 Summary: Datareel Cluster Manager RPM        
 Group: System Environment/Daemons
 License: GPL       
@@ -17,6 +17,7 @@ Requires: ld-linux-x86-64.so.2()(64bit)
 Requires: systemd
 Requires: /bin/sh  
 Requires: /bin/bash
+Requires(pre): shadow-utils
 
 %description
 The DataReel cluster manager (DRCM) software is used to build high
@@ -83,11 +84,11 @@ tar xvf drcm_server.tar.gz -C $RPM_BUILD_ROOT
 %config(noreplace) %attr(0644, root, root) "/etc/drcm/crontabs/apps_package4"
 %config(noreplace) %attr(0644, root, root) "/etc/drcm/crontabs/system_crons"
 %config(noreplace) %attr(0644, root, root) "/etc/drcm/crontabs/user_crons"
-%config(noreplace) %dir %attr(0700, root, root) "/etc/drcm/.auth"
-%dir %attr(0755, root, root) "/var/log/drcm"
+%config(noreplace) %dir %attr(0750, root, drcm) "/etc/drcm/.auth"
+%dir %attr(2775, root, drcm) "/var/log/drcm"
 %dir %attr(0755, root, root) "/var/spool/drcm"
 %dir %attr(0755, root, root) "/var/run/drcm"
-%dir %attr(0755, root, root) "/var/lib/drcm"
+%dir %attr(2775, root, drcm) "/var/lib/drcm"
 %attr(0755, root, root) "/usr/sbin/drcm_server"
 %config %attr(0755, root, root) "/etc/sysconfig/drcm_server"
 %docdir %attr(0755, root, root) "/usr/share/doc/drcm"
@@ -106,6 +107,12 @@ tar xvf drcm_server.tar.gz -C $RPM_BUILD_ROOT
 %doc %attr(0644, root, root) "/usr/share/man/man1/drcm_server.1.gz"
 %doc %attr(0644, root, root) "/usr/share/man/man8/drcm_server.8.gz"
 %attr(0644, root, root) "/usr/lib/systemd/system/drcm_server.service" 
+
+%pre -p /bin/sh
+
+# The drcm group: its members (the backup user) run the client and write the failback sync flags
+# (/var/lib/drcm) and the sync logs (/var/log/drcm), both setgid 2775 root:drcm
+getent group drcm >/dev/null 2>&1 || groupadd -r drcm || :
 
 %post -p /bin/sh
 
@@ -136,6 +143,12 @@ if [ $1 -ge 1 ] ; then
 fi
 
 %changelog
+* Sun Nov 29 2026 Datareel <datareel.com>
+- Release 1.49-2: the drcm group made in %%pre; /var/lib/drcm and
+  /var/log/drcm are %dir 2775 root:drcm (the backup user writes the failback
+  sync flags and logs: 755 root:root refused them on the 11/29 fail over);
+  /etc/drcm/.auth 750 root:drcm (cm_stat for drcm group members)
+
 * Wed Nov 18 2026 Datareel <datareel.com>
 - Release 1.49: post-quantum TLS key exchange (tls_groups, default
   X25519MLKEM768:X25519 with OpenSSL 3.5, tls_pq_only), negotiated
