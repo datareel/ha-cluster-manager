@@ -5,6 +5,29 @@ in this file. The format follows [Keep a Changelog](https://keepachangelog.com/e
 
 ## [Unreleased]
 
+### Fixed
+- The RPMs set `/etc/drcm/.auth` to root:root mode 700 and
+  `/var/log/drcm` and `/var/lib/drcm` to root:root mode 755 on every
+  install, upgrade, reinstall and swap between `drcm_server` and
+  `drcm_server-openssl35`. The file system sync scripts' backup user
+  (a `drcm` group member, README.txt) then could not read the auth key
+  for `drcm_server --client` or write the failback sync flags and logs,
+  so a failback flag never reached the primary (11/29 fail over), until
+  the group was set again by hand.
+  - The RPMs make the `drcm` group in `%pre` when it is missing and
+    install `/etc/drcm/.auth` as root:drcm 750 and `/var/log/drcm` and
+    `/var/lib/drcm` as root:drcm 2775 (1.49-2 specs).
+  - On upgrade, a folder that the site changed from the old package
+    default (root:root 700 for `.auth`, 755 for the others) keeps the
+    site's owner, group and mode: `%pre` saves them and `%posttrans` puts
+    them back. A folder still at the old default gets the root:drcm
+    layout. `rpm -V` no longer reports the owner, group or mode of the
+    three folders.
+  - The auth key files themselves are not in the package: a backup user
+    still needs `chgrp drcm` and mode 640 on them (README.txt).
+- `tools/drcm_preflight.sh` checks the three folders, and warns about a
+  group only when the target RPM is older than 1.50.
+
 Planned for 1.50:
 - drcm_server-openssl35 reads the RHEL system crypto policy itself (the
   static OpenSSL does not load it), so it follows DEFAULT, FUTURE and FIPS

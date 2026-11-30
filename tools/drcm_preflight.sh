@@ -121,7 +121,26 @@ if [ -r $AK ] && [ -r $AS ]; then
     for f in /etc/drcm/.auth $AK $AS; do
         m=$(stat -c %a $f); [ $((8#$m & 8#007)) -eq 0 ] || warn "$f is mode $m: other users can read it (1.42 and later warn; use 700 for the folder, 600 for the keys)"
     done
-    [ "$(stat -c %G /etc/drcm/.auth)" != "root" ] && warn "/etc/drcm/.auth group is $(stat -c %G /etc/drcm/.auth): the RPM upgrade resets it to root:root 0700, set it again after the upgrade"
+    # Before 1.50 the RPM reset these folders to its own owner and mode on
+    # every upgrade (root:root before 1.49-2), which could take away the
+    # drcm group's access (drcm_server --client, the file system sync
+    # scripts). 1.50 and later RPMs install them as root:drcm (750 .auth,
+    # 2775 the others) and keep a folder the site changed from root:root.
+    NEWV=""
+    [ -n "$RPM_FILE" ] && [ -r "$RPM_FILE" ] && NEWV=$(rpm -qp --qf '%{VERSION}' "$RPM_FILE" 2>/dev/null)
+    for d in /etc/drcm/.auth /var/log/drcm /var/lib/drcm; do
+        [ -d $d ] || continue
+        DI="$(stat -c %U:%G $d) mode $(stat -c %a $d)"
+        if [ -n "$NEWV" ] && [ "$(printf '%s\n' 1.50 "$NEWV" | sort -V | head -1)" == "1.50" ]; then
+            if [ "$(stat -c %G $d)" == "root" ]; then
+                info "$d is $DI: the $NEWV RPM sets it to root:drcm if it is at the old default (700 .auth, 755 the others), and keeps it otherwise"
+            else
+                info "$d is $DI: the $NEWV RPM keeps it"
+            fi
+        elif [ "$(stat -c %G $d)" != "root" ]; then
+            warn "$d is $DI: RPMs before 1.50 reset it to the package's owner and mode on upgrade, check it after the upgrade (README.txt, drcm group)"
+        fi
+    done
 else
     fail "cannot read $AK and $AS"
 fi

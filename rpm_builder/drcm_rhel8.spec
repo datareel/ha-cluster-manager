@@ -84,11 +84,11 @@ tar xvf drcm_server.tar.gz -C $RPM_BUILD_ROOT
 %config(noreplace) %attr(0644, root, root) "/etc/drcm/crontabs/apps_package4"
 %config(noreplace) %attr(0644, root, root) "/etc/drcm/crontabs/system_crons"
 %config(noreplace) %attr(0644, root, root) "/etc/drcm/crontabs/user_crons"
-%config(noreplace) %dir %attr(0750, root, drcm) "/etc/drcm/.auth"
-%dir %attr(2775, root, drcm) "/var/log/drcm"
+%config(noreplace) %dir %verify(not user group mode) %attr(0750, root, drcm) "/etc/drcm/.auth"
+%dir %verify(not user group mode) %attr(2775, root, drcm) "/var/log/drcm"
 %dir %attr(0755, root, root) "/var/spool/drcm"
 %dir %attr(0755, root, root) "/var/run/drcm"
-%dir %attr(2775, root, drcm) "/var/lib/drcm"
+%dir %verify(not user group mode) %attr(2775, root, drcm) "/var/lib/drcm"
 %attr(0755, root, root) "/usr/sbin/drcm_server"
 %config %attr(0755, root, root) "/etc/sysconfig/drcm_server"
 %docdir %attr(0755, root, root) "/usr/share/doc/drcm"
@@ -113,6 +113,25 @@ tar xvf drcm_server.tar.gz -C $RPM_BUILD_ROOT
 # The drcm group: its members (the backup user) run the client and write the failback sync flags
 # (/var/lib/drcm) and the sync logs (/var/log/drcm), both setgid 2775 root:drcm
 getent group drcm >/dev/null 2>&1 || groupadd -r drcm || :
+
+# rpm sets these folders to the %%files owner, group and mode on every
+# install, upgrade and swap. A folder that a site changed from the old
+# package default (root:root 700 for .auth, 755 for the others) keeps the
+# site's owner, group and mode: save it here, %%posttrans puts it back. A
+# folder still at the old default gets the new root:drcm layout.
+S=/var/lib/rpm-state/drcm_server
+mkdir -p $S 2>/dev/null || :
+: > $S/dir_perms 2>/dev/null || :
+for d in /etc/drcm/.auth /var/log/drcm /var/lib/drcm ; do
+    if [ -d "$d" ] && [ ! -L "$d" ] ; then
+        old=755 ; [ "$d" = /etc/drcm/.auth ] && old=700
+        cur=$(stat -c '%%u %%g %%a' "$d" 2>/dev/null)
+        if [ -n "$cur" ] && [ "$cur" != "0 0 $old" ] ; then
+            echo "$cur $d" >> $S/dir_perms 2>/dev/null || :
+        fi
+    fi
+done
+exit 0
 
 %post -p /bin/sh
 
@@ -141,6 +160,24 @@ if [ $1 -ge 1 ] ; then
         # Package upgrade, not uninstall 
         systemctl try-restart drcm_server.service >/dev/null 2>&1 || : 
 fi
+
+%posttrans -p /bin/sh
+
+# Put back the owner, group and mode saved in %%pre
+S=/var/lib/rpm-state/drcm_server/dir_perms
+if [ -f $S ] ; then
+    while read u g m d ; do
+        case "$d" in
+            /etc/drcm/.auth|/var/log/drcm|/var/lib/drcm) ;;
+            *) continue ;;
+        esac
+        if [ -d "$d" ] && [ ! -L "$d" ] ; then
+            chown "$u:$g" "$d" && chmod "$m" "$d" || :
+        fi
+    done < $S
+    rm -f $S
+fi
+exit 0
 
 %changelog
 * Sun Nov 29 2026 Datareel <datareel.com>

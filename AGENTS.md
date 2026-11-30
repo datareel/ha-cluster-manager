@@ -247,8 +247,14 @@ Verified by installing the 1.37 RPM on RHEL 8 (UBI 8.10) and running
     the `file_system_sync` scripts) are **replaced** by the 1.49 version;
     your copy is saved as `.rpmsave`. Re-apply the site changes.
   - `tools/drcm_preflight.sh` lists both kinds for each node.
-- **`/etc/drcm/.auth` is reset to root:root mode 700** by the RPM. Set a
-  group again if the site used one.
+- **`/etc/drcm/.auth`, `/var/log/drcm` and `/var/lib/drcm`:** RPMs
+  before 1.50 reset them to root:root (mode 700 for `.auth`, 755 for the
+  others) on every upgrade, which removes a `drcm` group (README.txt) and
+  stops `drcm_server --client` and the file system sync scripts for the
+  backup user. 1.50 and later RPMs make the `drcm` group, install the
+  folders as root:drcm (750 for `.auth`, 2775 for the others), and keep
+  the owner, group and mode of a folder the site changed from the old
+  root:root default. Upgrading to 1.49 or older: set the group again.
 - **Floating IPs:** a 1.37 config that uses `/etc/drcm/resources/ipv4addr.sh`
   keeps working (it uses `ip addr`). On RHEL 8, `ipv4addr_nmcli.sh` is the
   NetworkManager way (manual section 12); switch later as its own change,

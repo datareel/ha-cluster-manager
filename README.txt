@@ -1182,6 +1182,15 @@ the drcm group for the backup user:
 # chgrp drcm /var/log/drcm /var/lib/drcm
 # chmod 2775 /var/log/drcm /var/lib/drcm
 
+From 1.50 the RPMs make the drcm group and install /etc/drcm/.auth as
+root:drcm 750 and /var/log/drcm and /var/lib/drcm as root:drcm 2775,
+so only the usermod line and the chgrp and chmod of the files in
+/etc/drcm/.auth and of /etc/drcm/tls are still needed. On upgrade, a
+folder you set to something other than the old root:root default keeps
+your owner, group and mode. RPMs before 1.50 reset the folders to
+root:root, so after an upgrade to 1.49 or older run the commands above
+again.
+
 The failback sync flags are kept in /var/lib/drcm, so a reboot of the
 backup during a fail over does not lose them. Before a normal sync the
 primary also checks the backup for a failback flag, and waits while
