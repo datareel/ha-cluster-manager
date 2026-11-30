@@ -1,7 +1,7 @@
 # DataReel Cluster Manager (DRCM): design and security white paper
 
 **Release:** 1.50 (the next version, no release date yet; the latest
-release is 1.49-1). Items marked **1.49** are new in 1.49; 1.50 is a bug
+release is 1.49-2). Items marked **1.49** are new in 1.49; 1.50 is a bug
 and security fix line (RPM upgrades keep the site's group on the auth
 key folder).
 **Audience:** system administrators, architects and security reviewers

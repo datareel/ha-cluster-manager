@@ -4,7 +4,7 @@ This file is for AI-assisted work on DRCM: it tells an AI agent (Gemini
 CLI, Claude Code, GitHub Copilot, Codex and others) how to assist a
 site's own system administrators to install DRCM, set up a cluster,
 upgrade old releases such as 1.37 to 1.50 (the next version, not
-released yet; the latest release is 1.49-1), and
+released yet; the latest release is 1.49-2), and
 troubleshoot. The agent assists; it does not replace the administrators
 or DataReel support, and it never acts autonomously (section 0). The
 administrators review and approve every step, and problems the agent

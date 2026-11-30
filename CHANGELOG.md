@@ -36,6 +36,17 @@ nodes (rolling upgrade, AGENTS.md section 5.5).
   static OpenSSL does not load it), so it follows DEFAULT, FUTURE and FIPS
   like the system build, in the same way as fcrypt's static RHEL 8 build.
 
+## [1.49-2] - 2026-11-30
+
+RPM-only re-release of 1.49 (same program, `Release: 2` in the specs).
+
+### Fixed
+- The RPMs make the `drcm` group in `%pre` and install `/etc/drcm/.auth`
+  as root:drcm 750 and `/var/log/drcm` and `/var/lib/drcm` as root:drcm
+  2775. With 1.49-1 they were root:root 700 and 755, so the file system
+  sync scripts' backup user could not write the failback sync flags and
+  logs (11/29 fail over).
+
 ## [1.49] - 2026-11-19
 
 Post-quantum TLS, two RHEL 8 packages (drcm_server on the system OpenSSL
